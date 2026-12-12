@@ -31,6 +31,13 @@ android {
     }
 
     signingConfigs {
+        // Shared, non-secret debug key: CI preview APKs then install over each other.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             if (hasReleaseSigning) {
                 storeFile = rootProject.file(signingProperties.getProperty("storeFile"))
