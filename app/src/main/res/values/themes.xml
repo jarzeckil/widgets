@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Widgets" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Widget button trampoline: no window, no animation. -->
+    <style name="Theme.Widgets.Launch" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>

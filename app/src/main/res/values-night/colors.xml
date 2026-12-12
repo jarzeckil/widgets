@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="preview_background">@android:color/system_neutral2_900</color>
+    <color name="preview_tile">@android:color/system_accent2_700</color>
+    <color name="preview_content">@android:color/system_accent2_100</color>
+</resources>

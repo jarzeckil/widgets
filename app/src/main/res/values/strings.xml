@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Widgets</string>
+    <string name="claude_widget_label">Claude</string>
+    <string name="claude_widget_description">Quick actions for the Claude app, in your wallpaper colors</string>
+    <string name="ask_claude">Ask Claude</string>
+    <string name="action_new_chat">New chat</string>
+    <string name="action_voice">Voice mode</string>
+    <string name="action_camera">Camera</string>
+    <string name="action_dictation">Dictation</string>
+    <string name="action_code">Code</string>
+    <string name="action_artifacts">Artifacts</string>
+    <string name="action_projects">Projects</string>
+    <string name="claude_not_installed">Install the Claude app first</string>
+    <string name="settings_claude_title">Claude widget</string>
+    <string name="settings_button_n">Button %1$d</string>
+    <string name="settings_buttons_hint">The logo, voice mode and camera are always on the widget. These four fill the rest, as space allows.</string>
+    <string name="settings_brand_logo">Claude logo in its own color</string>
+    <string name="settings_brand_logo_hint">Off: the logo follows your wallpaper colors</string>
+    <string name="settings_widget_corners">Widget corners</string>
+    <string name="settings_button_corners">Button corners</string>
+    <string name="settings_dp">%1$d dp</string>
+    <string name="settings_done">Done</string>
+    <string name="diagnostics_title">How buttons open Claude</string>
+    <string name="diagnostics_claude_version">Claude %1$s</string>
+    <string name="diagnostics_not_installed">Claude is not installed</string>
+    <string name="diagnostics_scanning">Reading the Claude app…</string>
+    <string name="diagnostics_modes">Start modes found in Claude: %1$s</string>
+    <string name="diagnostics_none">none</string>
+    <string name="diagnostics_test">Test</string>
+    <string name="add_widget_hint">Long-press your home screen, tap Widgets, and pick Widgets › Claude. Resize it to switch layouts.</string>
+</resources>
