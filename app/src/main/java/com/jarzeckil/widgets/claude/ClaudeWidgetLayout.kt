@@ -5,8 +5,13 @@ package com.jarzeckil.widgets.claude
  * of Claude's own widget: a 1-row strip, a 2x2 grid, and a wide/tall panel with a top bar.
  */
 sealed interface ClaudeWidgetLayout {
-    /** One row of square buttons: logo, voice, camera, then the configured buttons. */
-    data class Strip(val actions: List<ClaudeAction>) : ClaudeWidgetLayout
+    /**
+     * One row: logo, voice, camera, then the configured buttons, as many as the width holds.
+     * [heightDp] is the drawn height, capped like Claude's own strip and centered in a taller cell.
+     */
+    data class Strip(val actions: List<ClaudeAction>, val heightDp: Float, val paddingDp: Float) : ClaudeWidgetLayout {
+        val sideDp: Float get() = (heightDp - 2 * paddingDp).coerceAtLeast(1f)
+    }
 
     /** 2x2 grid: logo and voice on top, the first two configured buttons below. */
     data class Grid(val top: List<ClaudeAction>, val bottom: List<ClaudeAction>) : ClaudeWidgetLayout
@@ -26,11 +31,20 @@ sealed interface ClaudeWidgetLayout {
         const val GAP_DP = 8f
         const val TOP_ROW_MAX_DP = 58f
         const val TOP_ROW_SHARE = 0.4f
-        const val STRIP_PADDING_SHARE = 0.15f
-        const val STRIP_TILE_ASPECT = 1.05f
+        const val STRIP_PADDING_SHARE = 0.14f
+
+        /**
+         * Claude's strip stays about 84 dp tall however tall the cell is (measured on a phone
+         * screenshot: 220 px of 1080 px wide screen, next to a 252 px tall cell of ours).
+         * Capping the height keeps the buttons the original size, so the width decides the count.
+         */
+        const val STRIP_MAX_DRAWN_HEIGHT_DP = 84f
+
+        /** A button is at least as wide as it is tall; extra width is shared out evenly. */
+        const val STRIP_TILE_MIN_ASPECT = 1.0f
 
         /** Padding of the one-row strip, which scales with its height like the original. */
-        fun stripPaddingDp(heightDp: Float): Float = (heightDp * STRIP_PADDING_SHARE).coerceIn(8f, 14f)
+        fun stripPaddingDp(heightDp: Float): Float = (heightDp * STRIP_PADDING_SHARE).coerceIn(6f, 12f)
 
         /** Height of the "Ask Claude" bar, and of the top row of the 2x2 grid. */
         fun topRowDp(heightDp: Float): Float =
@@ -39,11 +53,12 @@ sealed interface ClaudeWidgetLayout {
         fun forSize(widthDp: Float, heightDp: Float, buttons: List<ClaudeAction>): ClaudeWidgetLayout = when {
             heightDp < STRIP_MAX_HEIGHT_DP -> {
                 val all = (listOf(ClaudeAction.NEW_CHAT, ClaudeAction.VOICE, ClaudeAction.CAMERA) + buttons).distinct()
-                val padding = stripPaddingDp(heightDp)
-                val side = (heightDp - 2 * padding).coerceAtLeast(1f)
+                val height = minOf(heightDp, STRIP_MAX_DRAWN_HEIGHT_DP)
+                val padding = stripPaddingDp(height)
+                val side = (height - 2 * padding).coerceAtLeast(1f)
                 val room = widthDp - 2 * padding - side
-                val tiles = (room / (side * STRIP_TILE_ASPECT + GAP_DP)).toInt().coerceAtLeast(0)
-                Strip(all.take(1 + tiles))
+                val tiles = (room / (side * STRIP_TILE_MIN_ASPECT + GAP_DP)).toInt().coerceAtLeast(0)
+                Strip(all.take(1 + tiles), height, padding)
             }
             widthDp < PANEL_MIN_WIDTH_DP -> Grid(
                 top = listOf(ClaudeAction.NEW_CHAT, ClaudeAction.VOICE),

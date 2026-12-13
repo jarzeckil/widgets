@@ -102,16 +102,25 @@ private fun ClaudeWidgetContent(settings: ClaudeWidgetSettings) {
     val buttonCorner = settings.buttonCornerDp.dp
     when (layout) {
         is ClaudeWidgetLayout.Strip -> {
-            val padding = ClaudeWidgetLayout.stripPaddingDp(size.height.value).dp
-            val side = size.height - padding * 2
-            Panel(corner = if (round) size.height / 2 else settings.widgetCornerDp.dp, padding = padding) {
-                Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    layout.actions.forEachIndexed { index, action ->
-                        if (index > 0) Spacer(GlanceModifier.width(GAP))
-                        if (action == ClaudeAction.NEW_CHAT) {
-                            LogoButton(settings, GlanceModifier.size(side), if (round) side / 2 else buttonCorner)
-                        } else {
-                            Tile(action, buttonCorner, showLabel = false, GlanceModifier.defaultWeight().fillMaxHeight())
+            val height = layout.heightDp.dp
+            val side = layout.sideDp.dp
+            Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .height(height)
+                        .cornerRadius(if (round) height / 2 else settings.widgetCornerDp.dp)
+                        .background(WidgetColors.panel)
+                        .padding(layout.paddingDp.dp),
+                ) {
+                    Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        layout.actions.forEachIndexed { index, action ->
+                            if (index > 0) Spacer(GlanceModifier.width(GAP))
+                            if (action == ClaudeAction.NEW_CHAT) {
+                                LogoButton(settings, GlanceModifier.size(side), if (round) side / 2 else buttonCorner)
+                            } else {
+                                Tile(action, buttonCorner, showLabel = false, GlanceModifier.defaultWeight().height(side))
+                            }
                         }
                     }
                 }

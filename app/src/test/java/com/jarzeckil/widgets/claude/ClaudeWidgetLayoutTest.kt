@@ -18,6 +18,25 @@ class ClaudeWidgetLayoutTest {
     }
 
     @Test
+    fun tallCellOnACustomGridStillFitsFiveItemsAcrossLikeTheOriginal() {
+        // Measured on Łukasz's phone: the slot is ~380 dp wide and ~96 dp tall. Claude's own
+        // strip shows logo + 4 buttons there; deriving button size from cell height gave only 4.
+        val layout = ClaudeWidgetLayout.forSize(379f, 96f, buttons) as ClaudeWidgetLayout.Strip
+        assertEquals(5, layout.actions.size)
+        assertEquals(84f, layout.heightDp, 0.01f)
+    }
+
+    @Test
+    fun buttonCountGrowsWithWidthNotHeight() {
+        val counts = listOf(70f, 84f, 96f).map {
+            (ClaudeWidgetLayout.forSize(379f, it, buttons) as ClaudeWidgetLayout.Strip).actions.size
+        }
+        assertTrue("a taller cell must not drop below five items: $counts", counts.all { it >= 5 })
+        val wide = ClaudeWidgetLayout.forSize(520f, 96f, buttons) as ClaudeWidgetLayout.Strip
+        assertEquals(7, wide.actions.size)
+    }
+
+    @Test
     fun narrowStripStillShowsTheLogo() {
         val layout = ClaudeWidgetLayout.forSize(60f, 60f, buttons) as ClaudeWidgetLayout.Strip
         assertEquals(listOf(ClaudeAction.NEW_CHAT), layout.actions)
