@@ -31,6 +31,18 @@ class ClaudeLogoTest {
     }
 
     @Test
+    fun whiteMarkOnColouredBackgroundTakesTheBackgroundColour() {
+        // Claude's launcher icon is a white spark on orange; its own widget draws the spark orange.
+        val orange = Color.rgb(0xD9, 0x77, 0x57)
+        val mark = ShapeDrawable(OvalShape()).apply { paint.color = Color.WHITE }
+        val icon = AdaptiveIconDrawable(ColorDrawable(orange), InsetDrawable(mark, 0.35f))
+        val logo = ClaudeLogo.extract(icon)!!
+        val mid = logo.width / 2
+        assertEquals(orange, logo.getPixel(mid, mid))
+        assertEquals(0, Color.alpha(logo.getPixel(1, 1)))
+    }
+
+    @Test
     fun fallsBackToRoundIconWhenForegroundHasNoSeparateMark() {
         val icon = AdaptiveIconDrawable(ColorDrawable(Color.WHITE), ColorDrawable(Color.BLUE))
         val logo = ClaudeLogo.extract(icon)!!
