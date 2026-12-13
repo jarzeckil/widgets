@@ -58,7 +58,7 @@ class WidgetScreenshotTest {
     /** Shows [views] over the activity on a wallpaper-like backdrop; returns x, y, width, height on screen. */
     private fun show(activity: android.app.Activity, views: RemoteViews, size: DpSize): IntArray {
         fun px(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, activity.resources.displayMetrics).toInt()
-        val margin = px(24f)
+        val margin = px(16f)
         val top = px(120f)
         val width = px(size.width.value)
         val height = px(size.height.value)

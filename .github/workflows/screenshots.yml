@@ -41,6 +41,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           script: bash scripts/widget-screenshots.sh
       - name: Publish screenshots
         uses: softprops/action-gh-release@v3
