@@ -83,6 +83,7 @@ object ClaudeProbe {
                             val bytes = zip.getInputStream(entry).use { it.readBytes() }
                             val dex = DexScanner(bytes)
                             modes += dex.constStringsInMethodsUsing(ClaudeLaunchPlan.MODE_VOICE)
+                            modes += dex.constStringsInMethodsUsing(ClaudeLaunchPlan.EXTRA_START_CHAT_MODE)
                             intentNames += dex.stringsWithPrefix("com.anthropic.claude.intent.")
                         }
                 }

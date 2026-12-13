@@ -2,11 +2,11 @@ package com.jarzeckil.widgets.claude
 
 /** What a widget button does in the Claude app. */
 enum class ClaudeAction {
-    NEW_CHAT, VOICE, CAMERA, DICTATION, CODE, ARTIFACTS, PROJECTS;
+    NEW_CHAT, VOICE, CAMERA, DICTATION, CODE, CHATS, ARTIFACTS, PROJECTS;
 
     companion object {
         /** Options offered for the four configurable buttons. */
-        val configurable: List<ClaudeAction> = listOf(DICTATION, CODE, ARTIFACTS, PROJECTS, CAMERA, VOICE, NEW_CHAT)
+        val configurable: List<ClaudeAction> = listOf(DICTATION, CODE, CHATS, ARTIFACTS, PROJECTS, CAMERA, VOICE, NEW_CHAT)
     }
 }
 
@@ -30,6 +30,13 @@ object ClaudeLaunchPlan {
     const val MAIN_ACTIVITY = "com.anthropic.claude.mainactivity.MainActivity"
     const val EXTRA_START_CHAT_MODE = "com.anthropic.claude.intent.extra.START_CHAT_MODE"
     const val EXTRA_VOICE_ENTRY_SOURCE = "com.anthropic.claude.intent.extra.START_CHAT_VOICE_ENTRY_SOURCE"
+
+    /**
+     * Intent action Claude's router uses for start modes (seen in a decompiled copy of Claude's
+     * IntentRouter). Sent only when the installed Claude defines it: with ACTION_MAIN, as in the
+     * first version, Claude ignored the mode and opened a plain new chat.
+     */
+    const val ACTION_START_CHAT = "com.anthropic.claude.intent.action.START_CHAT"
 
     /** Known values, seen in third-party apps that launch Claude (see README, "How buttons open Claude"). */
     const val MODE_DEFAULT = "DEFAULT"
@@ -63,6 +70,10 @@ object ClaudeLaunchPlan {
             ClaudeAction.CAMERA -> listOf(
                 modeMatching("CAMERA", "PHOTO"),
                 LaunchTarget.CameraShare,
+            )
+            ClaudeAction.CHATS -> listOf(
+                modeMatching("CHAT_LIST", "CHATS", "RECENT", "HISTORY"),
+                LaunchTarget.Link("claude://claude.ai/recents"),
             )
             ClaudeAction.CODE -> listOf(
                 LaunchTarget.Link("claude://code"),

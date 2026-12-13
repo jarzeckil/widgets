@@ -5,14 +5,14 @@
     android:layout_height="match_parent"
     android:background="@drawable/preview_widget_bg"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="12dp">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="0.8"
         android:layout_marginHorizontal="3dp"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/preview_tile_bg"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/preview_bar_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp">
@@ -37,10 +37,12 @@
             android:tint="@color/preview_content"
             android:importantForAccessibility="no" />
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/preview_voice_bg"
+            android:padding="8dp"
             android:src="@drawable/ic_voice"
-            android:tint="@color/preview_content"
+            android:tint="@color/preview_background"
             android:importantForAccessibility="no" />
     </LinearLayout>
     <LinearLayout

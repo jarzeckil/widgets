@@ -49,7 +49,7 @@ class ClaudeLaunchActivity : ComponentActivity() {
         lifecycleScope.launch {
             // Scans the Claude APK only on the first tap after Claude changed; cached afterwards.
             val info = ClaudeProbe.get(this@ClaudeLaunchActivity)
-            launch(ClaudeLaunchPlan.plan(action, info.modes))
+            launch(ClaudeLaunchPlan.plan(action, info.modes), info)
         }
     }
 
@@ -58,14 +58,14 @@ class ClaudeLaunchActivity : ComponentActivity() {
         photoUri?.let { outState.putString(STATE_PHOTO, it.toString()) }
     }
 
-    private fun launch(plan: List<LaunchTarget>) {
+    private fun launch(plan: List<LaunchTarget>, info: ClaudeInfo) {
         for (target in plan) {
-            if (!ClaudeLauncher.canStart(this, target)) continue
+            if (!ClaudeLauncher.canStart(this, target, info)) continue
             if (target == LaunchTarget.CameraShare) {
                 startCamera()
                 return // finish() runs after the camera returns.
             }
-            val intent = ClaudeLauncher.intentFor(this, target) ?: continue
+            val intent = ClaudeLauncher.intentFor(this, target, info) ?: continue
             if (startSafely(intent)) break
         }
         finish()

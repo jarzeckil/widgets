@@ -147,6 +147,17 @@ private fun SettingsScreen(onDone: (() -> Unit)?) {
                     }
                     Switch(checked = current.brandLogo, onCheckedChange = { save { setBrandLogo(it) } })
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_round_shapes), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.settings_round_shapes_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = current.roundShapes, onCheckedChange = { save { setRoundShapes(it) } })
+                }
                 CornerSlider(
                     label = stringResource(R.string.settings_widget_corners),
                     value = current.widgetCornerDp,
@@ -247,7 +258,7 @@ private fun Diagnostics(context: Context) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ClaudeAction.entries.forEach { action ->
-                    val target = ClaudeLauncher.choose(context, ClaudeLaunchPlan.plan(action, current.modes))
+                    val target = ClaudeLauncher.choose(context, ClaudeLaunchPlan.plan(action, current.modes), current)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(action.labelRes), style = MaterialTheme.typography.bodyLarge)

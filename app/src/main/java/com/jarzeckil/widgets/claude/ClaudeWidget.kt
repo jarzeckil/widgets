@@ -13,6 +13,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -70,50 +71,75 @@ class ClaudeWidgetReceiver : GlanceAppWidgetReceiver() {
 
 private val PADDING = ClaudeWidgetLayout.PADDING_DP.dp
 private val GAP = ClaudeWidgetLayout.GAP_DP.dp
+private val ICON = 20.dp
+private val LABEL = 12.sp
+
+/** Colors close to Claude's widget (dark panel, lighter tiles, light voice button), from the wallpaper. */
+private object WidgetColors {
+    val panel @Composable get() = GlanceTheme.colors.widgetBackground
+    val tile @Composable get() = GlanceTheme.colors.surfaceVariant
+    val content @Composable get() = GlanceTheme.colors.onSurface
+    val accent @Composable get() = GlanceTheme.colors.inverseSurface
+    val onAccent @Composable get() = GlanceTheme.colors.inverseOnSurface
+}
 
 @Composable
 private fun ClaudeWidgetContent(settings: ClaudeWidgetSettings) {
     val size = LocalSize.current
     val layout = ClaudeWidgetLayout.forSize(size.width.value, size.height.value, settings.buttons)
+    val round = settings.roundShapes
     val buttonCorner = settings.buttonCornerDp.dp
-    Box(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .cornerRadius(settings.widgetCornerDp.dp)
-            .background(GlanceTheme.colors.widgetBackground)
-            .padding(PADDING),
-    ) {
-        when (layout) {
-            is ClaudeWidgetLayout.Strip -> Row(GlanceModifier.fillMaxSize()) {
-                layout.actions.forEachIndexed { index, action ->
-                    if (index > 0) Spacer(GlanceModifier.width(GAP))
-                    Tile(action, settings, buttonCorner, showLabel = false, modifier = GlanceModifier.defaultWeight().fillMaxHeight())
-                }
-            }
-            is ClaudeWidgetLayout.Grid -> Column(GlanceModifier.fillMaxSize()) {
-                val tileHeight = (size.height - PADDING * 2 - GAP) / 2
-                listOf(layout.top, layout.bottom).forEachIndexed { rowIndex, row ->
-                    if (rowIndex > 0) Spacer(GlanceModifier.height(GAP))
-                    Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
-                        row.forEachIndexed { index, action ->
-                            if (index > 0) Spacer(GlanceModifier.width(GAP))
-                            Tile(
-                                action, settings, buttonCorner,
-                                showLabel = rowIndex == 1 && tileHeight >= 64.dp,
-                                modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
-                            )
+    when (layout) {
+        is ClaudeWidgetLayout.Strip -> {
+            val padding = ClaudeWidgetLayout.stripPaddingDp(size.height.value).dp
+            val side = size.height - padding * 2
+            Panel(corner = if (round) size.height / 2 else settings.widgetCornerDp.dp, padding = padding) {
+                Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    layout.actions.forEachIndexed { index, action ->
+                        if (index > 0) Spacer(GlanceModifier.width(GAP))
+                        if (action == ClaudeAction.NEW_CHAT) {
+                            LogoButton(settings, GlanceModifier.size(side), if (round) side / 2 else buttonCorner)
+                        } else {
+                            Tile(action, buttonCorner, showLabel = false, GlanceModifier.defaultWeight().fillMaxHeight())
                         }
                     }
                 }
             }
-            is ClaudeWidgetLayout.Panel -> Column(GlanceModifier.fillMaxSize()) {
-                val barHeight = minOf(64.dp, (size.height - PADDING * 2 - GAP) * 0.45f)
-                AskBar(settings, buttonCorner, barHeight)
+        }
+        is ClaudeWidgetLayout.Grid -> Panel(settings.widgetCornerDp.dp, PADDING) {
+            val top = ClaudeWidgetLayout.topRowDp(size.height.value).dp
+            val bottomHeight = size.height - PADDING * 2 - GAP - top
+            Column(GlanceModifier.fillMaxSize()) {
+                Row(GlanceModifier.fillMaxWidth().height(top)) {
+                    Box(GlanceModifier.defaultWeight().fillMaxHeight(), contentAlignment = Alignment.Center) {
+                        if (round) {
+                            LogoButton(settings, GlanceModifier.size(top), top / 2)
+                        } else {
+                            LogoButton(settings, GlanceModifier.fillMaxSize(), buttonCorner)
+                        }
+                    }
+                    Spacer(GlanceModifier.width(GAP))
+                    Tile(ClaudeAction.VOICE, buttonCorner, showLabel = false, GlanceModifier.defaultWeight().fillMaxHeight())
+                }
+                Spacer(GlanceModifier.height(GAP))
+                Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    layout.bottom.forEachIndexed { index, action ->
+                        if (index > 0) Spacer(GlanceModifier.width(GAP))
+                        Tile(action, buttonCorner, showLabel = bottomHeight >= 64.dp, GlanceModifier.defaultWeight().fillMaxHeight())
+                    }
+                }
+            }
+        }
+        is ClaudeWidgetLayout.Panel -> Panel(settings.widgetCornerDp.dp, PADDING) {
+            val top = ClaudeWidgetLayout.topRowDp(size.height.value).dp
+            val tileHeight = size.height - PADDING * 2 - GAP - top
+            Column(GlanceModifier.fillMaxSize()) {
+                AskBar(settings, if (round) top / 2 else buttonCorner, top)
                 Spacer(GlanceModifier.height(GAP))
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
                     layout.buttons.forEachIndexed { index, action ->
                         if (index > 0) Spacer(GlanceModifier.width(GAP))
-                        Tile(action, settings, buttonCorner, showLabel = true, modifier = GlanceModifier.defaultWeight().fillMaxHeight())
+                        Tile(action, buttonCorner, showLabel = tileHeight >= 64.dp, GlanceModifier.defaultWeight().fillMaxHeight())
                     }
                 }
             }
@@ -122,68 +148,94 @@ private fun ClaudeWidgetContent(settings: ClaudeWidgetSettings) {
 }
 
 @Composable
+private fun Panel(corner: Dp, padding: Dp, content: @Composable () -> Unit) {
+    Box(
+        modifier = GlanceModifier
+            .fillMaxSize()
+            .cornerRadius(corner)
+            .background(WidgetColors.panel)
+            .padding(padding),
+    ) { content() }
+}
+
+private fun openAction(context: Context, action: ClaudeAction) =
+    actionStartActivity(ClaudeLaunchActivity.intent(context, action))
+
+@Composable
 private fun AskBar(settings: ClaudeWidgetSettings, corner: Dp, height: Dp) {
-    val context = androidx.glance.LocalContext.current
+    val context = LocalContext.current
+    val voiceSize = height * 0.66f
+    val inset = (height - voiceSize) / 2
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .height(height)
             .cornerRadius(corner)
-            .background(GlanceTheme.colors.secondaryContainer)
-            .clickable(actionStartActivity(ClaudeLaunchActivity.intent(context, ClaudeAction.NEW_CHAT)))
-            .padding(horizontal = 14.dp),
+            .background(WidgetColors.tile)
+            .clickable(openAction(context, ClaudeAction.NEW_CHAT))
+            .padding(start = 16.dp, end = inset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Logo(settings, 26.dp)
-        Spacer(GlanceModifier.width(10.dp))
+        Logo(settings, 22.dp)
+        Spacer(GlanceModifier.width(12.dp))
         Text(
             text = context.getString(R.string.ask_claude),
-            style = TextStyle(
-                color = GlanceTheme.colors.onSecondaryContainer,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Medium,
-            ),
+            style = TextStyle(color = WidgetColors.content, fontSize = 16.sp, fontWeight = FontWeight.Medium),
             maxLines = 1,
             modifier = GlanceModifier.defaultWeight(),
         )
-        listOf(ClaudeAction.CAMERA, ClaudeAction.VOICE).forEach { action ->
-            Box(
-                modifier = GlanceModifier
-                    .size(height)
-                    .cornerRadius(height / 2)
-                    .clickable(actionStartActivity(ClaudeLaunchActivity.intent(context, action))),
-                contentAlignment = Alignment.Center,
-            ) {
-                ActionIcon(action, 24.dp)
-            }
+        Box(
+            modifier = GlanceModifier.size(voiceSize).cornerRadius(voiceSize / 2).clickable(openAction(context, ClaudeAction.CAMERA)),
+            contentAlignment = Alignment.Center,
+        ) { ActionIcon(ClaudeAction.CAMERA, ICON) }
+        Spacer(GlanceModifier.width(6.dp))
+        Box(
+            modifier = GlanceModifier
+                .size(voiceSize)
+                .cornerRadius(if (settings.roundShapes) voiceSize / 2 else minOf(corner, voiceSize / 2))
+                .background(WidgetColors.accent)
+                .clickable(openAction(context, ClaudeAction.VOICE)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                provider = ImageProvider(ClaudeAction.VOICE.iconRes),
+                contentDescription = context.getString(ClaudeAction.VOICE.labelRes),
+                modifier = GlanceModifier.size(ICON),
+                colorFilter = ColorFilter.tint(WidgetColors.onAccent),
+            )
         }
     }
 }
 
 @Composable
-private fun Tile(
-    action: ClaudeAction,
-    settings: ClaudeWidgetSettings,
-    corner: Dp,
-    showLabel: Boolean,
-    modifier: GlanceModifier,
-) {
-    val context = androidx.glance.LocalContext.current
-    val isLogo = action == ClaudeAction.NEW_CHAT
+private fun LogoButton(settings: ClaudeWidgetSettings, modifier: GlanceModifier, corner: Dp) {
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .cornerRadius(corner)
-            .background(if (isLogo) GlanceTheme.colors.primaryContainer else GlanceTheme.colors.secondaryContainer)
-            .clickable(actionStartActivity(ClaudeLaunchActivity.intent(context, action))),
+            .background(WidgetColors.tile)
+            .clickable(openAction(context, ClaudeAction.NEW_CHAT)),
+        contentAlignment = Alignment.Center,
+    ) { Logo(settings, 28.dp) }
+}
+
+@Composable
+private fun Tile(action: ClaudeAction, corner: Dp, showLabel: Boolean, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    Box(
+        modifier = modifier
+            .cornerRadius(corner)
+            .background(WidgetColors.tile)
+            .clickable(openAction(context, action)),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (isLogo) Logo(settings, 30.dp) else ActionIcon(action, 26.dp)
+            ActionIcon(action, ICON)
             if (showLabel) {
-                Spacer(GlanceModifier.height(6.dp))
+                Spacer(GlanceModifier.height(8.dp))
                 Text(
                     text = context.getString(action.labelRes),
-                    style = TextStyle(color = GlanceTheme.colors.onSecondaryContainer, fontSize = 13.sp),
+                    style = TextStyle(color = WidgetColors.content, fontSize = LABEL),
                     maxLines = 1,
                 )
             }
@@ -195,9 +247,9 @@ private fun Tile(
 private fun Logo(settings: ClaudeWidgetSettings, size: Dp) {
     Image(
         provider = ImageProvider(R.drawable.ic_claude_spark),
-        contentDescription = androidx.glance.LocalContext.current.getString(R.string.action_new_chat),
+        contentDescription = LocalContext.current.getString(R.string.action_new_chat),
         modifier = GlanceModifier.size(size),
-        colorFilter = if (settings.brandLogo) null else ColorFilter.tint(GlanceTheme.colors.onPrimaryContainer),
+        colorFilter = if (settings.brandLogo) null else ColorFilter.tint(GlanceTheme.colors.primary),
     )
 }
 
@@ -205,8 +257,8 @@ private fun Logo(settings: ClaudeWidgetSettings, size: Dp) {
 private fun ActionIcon(action: ClaudeAction, size: Dp) {
     Image(
         provider = ImageProvider(action.iconRes),
-        contentDescription = androidx.glance.LocalContext.current.getString(action.labelRes),
+        contentDescription = LocalContext.current.getString(action.labelRes),
         modifier = GlanceModifier.size(size),
-        colorFilter = ColorFilter.tint(GlanceTheme.colors.onSecondaryContainer),
+        colorFilter = ColorFilter.tint(WidgetColors.content),
     )
 }

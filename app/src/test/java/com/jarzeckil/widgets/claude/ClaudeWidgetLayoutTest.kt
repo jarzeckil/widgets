@@ -9,7 +9,7 @@ class ClaudeWidgetLayoutTest {
 
     @Test
     fun shortWidgetIsOneRowThatFitsAsManyButtonsAsWidthAllows() {
-        // 5x1 cell strip: about 330 x 70 dp. Buttons are 54 dp squares with 6 dp gaps: 5 fit.
+        // 5x1 cell strip, about 330 x 70 dp: logo circle plus four 55 dp wide buttons fit, as on Claude's widget.
         val layout = ClaudeWidgetLayout.forSize(330f, 70f, buttons) as ClaudeWidgetLayout.Strip
         assertEquals(
             listOf(ClaudeAction.NEW_CHAT, ClaudeAction.VOICE, ClaudeAction.CAMERA, ClaudeAction.DICTATION, ClaudeAction.CODE),
@@ -40,6 +40,12 @@ class ClaudeWidgetLayoutTest {
             ),
             layout,
         )
+    }
+
+    @Test
+    fun topRowIsCappedLikeTheOriginalBar() {
+        assertEquals(58f, ClaudeWidgetLayout.topRowDp(400f), 0.01f)
+        assertEquals((150f - 24f - 8f) * 0.4f, ClaudeWidgetLayout.topRowDp(150f), 0.01f)
     }
 
     @Test

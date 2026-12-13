@@ -39,6 +39,14 @@ class ClaudeLaunchPlanTest {
     }
 
     @Test
+    fun chatsUsesDiscoveredChatListMode() {
+        assertEquals(
+            LaunchTarget.ChatMode("CHAT_LIST"),
+            ClaudeLaunchPlan.plan(ClaudeAction.CHATS, setOf("DEFAULT", "CHAT_LIST")).first(),
+        )
+    }
+
+    @Test
     fun codeUsesDocumentedLink() {
         assertEquals(LaunchTarget.Link("claude://code"), ClaudeLaunchPlan.plan(ClaudeAction.CODE, emptySet()).first())
     }

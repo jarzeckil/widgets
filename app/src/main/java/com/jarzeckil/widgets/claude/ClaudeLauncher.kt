@@ -11,8 +11,14 @@ import android.provider.MediaStore
 object ClaudeLauncher {
 
     /** The Intent for [target], or `null` for targets that need an activity flow ([LaunchTarget.CameraShare]). */
-    fun intentFor(context: Context, target: LaunchTarget): Intent? = when (target) {
-        is LaunchTarget.ChatMode -> Intent(Intent.ACTION_MAIN)
+    fun intentFor(context: Context, target: LaunchTarget, info: ClaudeInfo? = null): Intent? = when (target) {
+        is LaunchTarget.ChatMode -> Intent()
+            .apply {
+                // Third-party apps that start voice mode this way send no action at all.
+                if (info?.intentNames?.contains(ClaudeLaunchPlan.ACTION_START_CHAT) == true) {
+                    action = ClaudeLaunchPlan.ACTION_START_CHAT
+                }
+            }
             .setComponent(ComponentName(ClaudeLaunchPlan.PACKAGE, ClaudeLaunchPlan.MAIN_ACTIVITY))
             .putExtra(ClaudeLaunchPlan.EXTRA_START_CHAT_MODE, target.mode)
             .apply {
@@ -29,19 +35,19 @@ object ClaudeLauncher {
     }
 
     /** Whether Android can start [target] right now. */
-    fun canStart(context: Context, target: LaunchTarget): Boolean {
+    fun canStart(context: Context, target: LaunchTarget, info: ClaudeInfo? = null): Boolean {
         val pm = context.packageManager
         if (target == LaunchTarget.CameraShare) {
             return isInstalled(context) &&
                 pm.resolveActivity(Intent(MediaStore.ACTION_IMAGE_CAPTURE), 0) != null
         }
-        val intent = intentFor(context, target) ?: return false
+        val intent = intentFor(context, target, info) ?: return false
         return pm.resolveActivity(intent, 0) != null
     }
 
     /** First target of [plan] that Android can start, or `null` when Claude is missing. */
-    fun choose(context: Context, plan: List<LaunchTarget>): LaunchTarget? =
-        plan.firstOrNull { canStart(context, it) }
+    fun choose(context: Context, plan: List<LaunchTarget>, info: ClaudeInfo? = null): LaunchTarget? =
+        plan.firstOrNull { canStart(context, it, info) }
 
     fun isInstalled(context: Context): Boolean = try {
         context.packageManager.getPackageInfo(ClaudeLaunchPlan.PACKAGE, 0)

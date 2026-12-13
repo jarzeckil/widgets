@@ -8,6 +8,7 @@
     <string name="action_camera">Camera</string>
     <string name="action_dictation">Dictation</string>
     <string name="action_code">Code</string>
+    <string name="action_chats">Chats</string>
     <string name="action_artifacts">Artifacts</string>
     <string name="action_projects">Projects</string>
     <string name="claude_not_installed">Install the Claude app first</string>
@@ -16,6 +17,8 @@
     <string name="settings_buttons_hint">The logo, voice mode and camera are always on the widget. These four fill the rest, as space allows.</string>
     <string name="settings_brand_logo">Claude logo in its own color</string>
     <string name="settings_brand_logo_hint">Off: the logo follows your wallpaper colors</string>
+    <string name="settings_round_shapes">Round shapes like Claude\'s widget</string>
+    <string name="settings_round_shapes_hint">Round logo and voice buttons, pill-shaped bar. Off: they follow the corner settings below</string>
     <string name="settings_widget_corners">Widget corners</string>
     <string name="settings_button_corners">Button corners</string>
     <string name="settings_dp">%1$d dp</string>
