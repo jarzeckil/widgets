@@ -12,7 +12,7 @@ Settings (open the app, or long-press the widget and reconfigure):
 - Buttons 1 to 4: Dictation, Code, Chats, Artifacts, Projects, Camera, Voice mode, or New chat.
 - Round shapes like Claude's widget (round logo and voice buttons, pill-shaped bar), or the corner settings everywhere.
 - Widget corners and button corners, 0 to 40 dp and 0 to 32 dp.
-- Claude logo in its own color, or in your wallpaper colors.
+- Claude logo in its own color, or in your wallpaper colors. The logo is read from the Claude app on the phone (its launcher icon), so this repository contains no Anthropic artwork. Without Claude, the button shows a plain new-chat icon.
 
 Settings apply to every Claude widget on the home screen.
 

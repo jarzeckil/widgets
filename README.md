@@ -14,6 +14,6 @@ Release APKs are signed with the debug key in this repo, so they are for my own 
 
 ## Notes
 
-Not affiliated with Anthropic. Claude and its logo are Anthropic's trademarks; the spark here is drawn in its style. Icons: [Lucide](https://lucide.dev) (ISC) and my own.
+Not affiliated with Anthropic. Claude is Anthropic's trademark. The repo has no Anthropic artwork: on the phone the widget shows the logo from the installed Claude app. Icons: [Lucide](https://lucide.dev) (ISC).
 
 MIT License.

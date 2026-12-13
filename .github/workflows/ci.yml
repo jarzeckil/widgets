@@ -69,10 +69,13 @@ jobs:
         run: ./gradlew assembleDebug --stacktrace
       - name: Enable KVM
         run: sudo chmod a+rw /dev/kvm
-      - name: Check APK startup on Android 15
+      - name: Instrumented tests and APK startup on Android 15
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
           arch: x86_64
           target: default
-          script: bash scripts/check-apk-startup.sh app/build/outputs/apk/debug/app-debug.apk
+          profile: pixel_6
+          script: |
+            ./gradlew connectedDebugAndroidTest --stacktrace
+            bash scripts/check-apk-startup.sh app/build/outputs/apk/debug/app-debug.apk

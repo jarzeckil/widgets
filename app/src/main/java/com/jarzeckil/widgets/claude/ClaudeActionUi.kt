@@ -18,7 +18,7 @@ val ClaudeAction.labelRes: Int
 
 val ClaudeAction.iconRes: Int
     @DrawableRes get() = when (this) {
-        ClaudeAction.NEW_CHAT -> R.drawable.ic_claude_spark
+        ClaudeAction.NEW_CHAT -> R.drawable.ic_new_chat
         ClaudeAction.VOICE -> R.drawable.ic_voice
         ClaudeAction.CAMERA -> R.drawable.ic_camera
         ClaudeAction.DICTATION -> R.drawable.ic_mic

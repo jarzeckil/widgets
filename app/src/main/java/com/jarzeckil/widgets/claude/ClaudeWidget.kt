@@ -40,7 +40,12 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.jarzeckil.widgets.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 
 class ClaudeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -50,9 +55,12 @@ class ClaudeWidget : GlanceAppWidget() {
         val initial = store.settings.first()
         // Warm the launch-plan cache so the first tap does not wait for the APK scan.
         ClaudeProbe.get(context)
+        val logo = withContext(Dispatchers.IO) { ClaudeLogo.load(context) }
         provideContent {
             val settings by store.settings.collectAsState(initial)
-            GlanceTheme { ClaudeWidgetContent(settings) }
+            CompositionLocalProvider(LocalLogo provides logo) {
+                GlanceTheme { ClaudeWidgetContent(settings) }
+            }
         }
     }
 
@@ -68,6 +76,9 @@ class ClaudeWidget : GlanceAppWidget() {
 class ClaudeWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ClaudeWidget()
 }
+
+/** Claude's logo read from the installed Claude app, or `null` to show the neutral new-chat icon. */
+private val LocalLogo = staticCompositionLocalOf<Bitmap?> { null }
 
 private val PADDING = ClaudeWidgetLayout.PADDING_DP.dp
 private val GAP = ClaudeWidgetLayout.GAP_DP.dp
@@ -245,9 +256,15 @@ private fun Tile(action: ClaudeAction, corner: Dp, showLabel: Boolean, modifier:
 
 @Composable
 private fun Logo(settings: ClaudeWidgetSettings, size: Dp) {
+    val logo = LocalLogo.current
+    val description = LocalContext.current.getString(R.string.action_new_chat)
+    if (logo == null) {
+        ActionIcon(ClaudeAction.NEW_CHAT, ICON)
+        return
+    }
     Image(
-        provider = ImageProvider(R.drawable.ic_claude_spark),
-        contentDescription = LocalContext.current.getString(R.string.action_new_chat),
+        provider = ImageProvider(logo),
+        contentDescription = description,
         modifier = GlanceModifier.size(size),
         colorFilter = if (settings.brandLogo) null else ColorFilter.tint(GlanceTheme.colors.primary),
     )

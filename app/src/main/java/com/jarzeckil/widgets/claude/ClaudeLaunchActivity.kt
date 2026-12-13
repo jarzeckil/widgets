@@ -13,6 +13,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.jarzeckil.widgets.R
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -48,7 +50,13 @@ class ClaudeLaunchActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             // Scans the Claude APK only on the first tap after Claude changed; cached afterwards.
+            val claudeChanged = ClaudeProbe.cached(this@ClaudeLaunchActivity) == null
             val info = ClaudeProbe.get(this@ClaudeLaunchActivity)
+            if (claudeChanged) {
+                // Claude was updated: redraw widgets so they pick up its current logo.
+                val app = applicationContext
+                CoroutineScope(Dispatchers.Default).launch { ClaudeWidget.refresh(app) }
+            }
             launch(ClaudeLaunchPlan.plan(action, info.modes), info)
         }
     }
