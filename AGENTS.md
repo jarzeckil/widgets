@@ -14,6 +14,7 @@ Claude publishes almost no launch API, so every button follows a launch plan (`C
 ## Building and tests
 
 - `scripts/make-dex-fixture.sh` (JDK + Android build-tools) generates the DEX file `DexScannerTest` needs; run it before `./gradlew testDebugUnitTest`.
+- To check the widget's look, run the "Widget screenshots" workflow: it renders every layout on an emulator (dark and light) and attaches PNGs to the `screenshots` pre-release. Compare against Claude's own widget; the proportions in `ClaudeWidgetLayout` were measured from it.
 - CI (`.github/workflows/ci.yml`) is the reference build: unit tests, lint, debug and release APKs, a scan of the app's own APK, and a startup check on an emulator.
 
 ## Git workflow
