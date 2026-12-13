@@ -41,23 +41,20 @@ jobs:
           packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-      - name: Decode signing keystore
+      - name: Configure release signing from secrets, if set
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          test -n "$ANDROID_KEYSTORE_BASE64"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/widgets-release.keystore"
-      - name: Configure release signing
-        shell: bash
-        env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$ANDROID_KEY_ALIAS"
-          test -n "$ANDROID_KEYSTORE_PASSWORD"
-          test -n "$ANDROID_KEY_PASSWORD"
+          # Without the secrets the build uses the debug key committed in app/debug.keystore.
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo 'No signing secrets: signing with the repository debug key.'
+            exit 0
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/widgets-release.keystore"
           {
             printf 'storeFile=%s\n' "$RUNNER_TEMP/widgets-release.keystore"
             printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"

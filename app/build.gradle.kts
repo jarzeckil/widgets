@@ -26,14 +26,14 @@ android {
         applicationId = "com.jarzeckil.widgets"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        // Shared, non-secret debug key: CI preview APKs then install over each other.
+        // Shared, non-secret key: preview and release APKs install over each other.
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
@@ -51,10 +51,9 @@ android {
     }
     buildTypes {
         release {
-            // Local release builds remain unsigned unless keystore.properties exists.
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            // keystore.properties (from repo secrets in CI) wins; otherwise the shared debug key,
+            // so releases need no setup and install over preview builds.
+            signingConfig = signingConfigs.getByName(if (hasReleaseSigning) "release" else "debug")
             optimization {
                 enable = false
             }
