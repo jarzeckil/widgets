@@ -4,7 +4,7 @@ My own little Android app for home-screen widgets I make for myself. Material Yo
 
 ![Claude widget in three sizes](docs/screenshot.png)
 
-So far there is one widget: quick buttons for the Claude app (new chat, voice mode, camera, dictation, Code, chats, artifacts, projects), in a few sizes. Details: [docs/claude-widget.md](docs/claude-widget.md).
+So far there is one widget: quick buttons for the Claude app (new chat, camera, chats, artifacts, Code), in a few sizes. Details: [docs/claude-widget.md](docs/claude-widget.md).
 
 ## Install
 

@@ -3,66 +3,34 @@ package com.jarzeckil.widgets.claude
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/** Links below were checked on a phone against Claude 1.261211.19 (see docs/claude-widget.md). */
 class ClaudeLaunchPlanTest {
+    private fun firstTarget(action: ClaudeAction) = ClaudeLaunchPlan.plan(action).first()
+
     @Test
-    fun voiceUsesBellModeFromAnAppIntent() {
-        assertEquals(
-            listOf(LaunchTarget.ChatMode("BELL_MODE", "APP_INTENT"), LaunchTarget.OpenApp),
-            ClaudeLaunchPlan.plan(ClaudeAction.VOICE, emptySet()),
-        )
+    fun newChatUsesTheHttpsLinkBecauseClaudeNewPutsNewInTheHost() {
+        assertEquals(LaunchTarget.Link("https://claude.ai/new"), firstTarget(ClaudeAction.NEW_CHAT))
     }
 
     @Test
-    fun dictationPrefersDiscoveredModeOverPlainNewChat() {
-        val plan = ClaudeLaunchPlan.plan(ClaudeAction.DICTATION, setOf("DEFAULT", "BELL_MODE", "DICTATION"))
-        assertEquals(LaunchTarget.ChatMode("DICTATION"), plan.first())
+    fun chatsArtifactsAndCodeUseClaudeSchemeLinks() {
+        assertEquals(LaunchTarget.Link("claude://chats"), firstTarget(ClaudeAction.CHATS))
+        assertEquals(LaunchTarget.Link("claude://artifacts"), firstTarget(ClaudeAction.ARTIFACTS))
+        assertEquals(LaunchTarget.Link("claude://code"), firstTarget(ClaudeAction.CODE))
     }
 
     @Test
-    fun dictationFallsBackToNewChatWhenClaudeHasNoDictationMode() {
-        assertEquals(
-            listOf(LaunchTarget.ChatMode("DEFAULT"), LaunchTarget.OpenApp),
-            ClaudeLaunchPlan.plan(ClaudeAction.DICTATION, setOf("DEFAULT", "BELL_MODE")),
-        )
+    fun cameraTakesAPhotoAndSharesItBecauseClaudesCameraModeIsAppOnly() {
+        assertEquals(LaunchTarget.CameraShare, firstTarget(ClaudeAction.CAMERA))
     }
 
     @Test
-    fun cameraFallsBackToSystemCameraShare() {
-        assertEquals(
-            listOf(LaunchTarget.CameraShare, LaunchTarget.OpenApp),
-            ClaudeLaunchPlan.plan(ClaudeAction.CAMERA, setOf("DEFAULT")),
-        )
-        assertEquals(
-            LaunchTarget.ChatMode("CAMERA"),
-            ClaudeLaunchPlan.plan(ClaudeAction.CAMERA, setOf("CAMERA")).first(),
-        )
+    fun everyPlanEndsByOpeningClaude() {
+        ClaudeAction.entries.forEach { assertEquals(it.name, LaunchTarget.OpenApp, ClaudeLaunchPlan.plan(it).last()) }
     }
 
     @Test
-    fun chatsUsesDiscoveredChatListMode() {
-        assertEquals(
-            LaunchTarget.ChatMode("CHAT_LIST"),
-            ClaudeLaunchPlan.plan(ClaudeAction.CHATS, setOf("DEFAULT", "CHAT_LIST")).first(),
-        )
-    }
-
-    @Test
-    fun codeUsesDocumentedLink() {
-        assertEquals(LaunchTarget.Link("claude://code"), ClaudeLaunchPlan.plan(ClaudeAction.CODE, emptySet()).first())
-    }
-
-    @Test
-    fun everyPlanEndsWithOpeningClaude() {
-        ClaudeAction.entries.forEach { action ->
-            assertEquals(LaunchTarget.OpenApp, ClaudeLaunchPlan.plan(action, emptySet()).last())
-        }
-    }
-
-    @Test
-    fun keepsOnlyEnumLikeNames() {
-        assertEquals(
-            setOf("BELL_MODE", "DEFAULT"),
-            ClaudeLaunchPlan.modeLikeConstants(setOf("BELL_MODE", "DEFAULT", "com.anthropic.x", "Mixed", "AB")),
-        )
+    fun everyActionIsOfferedForTheButtons() {
+        assertEquals(ClaudeAction.entries.toSet(), ClaudeAction.configurable.toSet())
     }
 }

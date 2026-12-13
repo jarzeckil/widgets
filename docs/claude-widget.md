@@ -4,35 +4,34 @@ One resizable widget with quick actions for the [Claude](https://play.google.com
 
 | Size | Layout |
 | --- | --- |
-| One row (e.g. 5x1) | Logo, voice mode, camera, then your buttons, as many as fit |
-| Small (2x2) | Logo and voice mode on top, buttons 1 and 2 below |
-| Wide or tall (4x2, 4x3) | "Ask Claude" bar with camera and voice mode, then buttons 1 to 4 |
+| One row (e.g. 5x1) | Logo (new chat), camera, then your buttons, as many as the width holds |
+| Small (2x2) | Logo and camera on top, two of your buttons below |
+| Wide or tall (4x2, 4x3) | "Ask Claude" bar with a camera button, then your buttons that the bar does not already cover |
 
 Settings (open the app, or long-press the widget and reconfigure):
-- Buttons 1 to 4: Dictation, Code, Chats, Artifacts, Projects, Camera, Voice mode, or New chat.
-- Round shapes like Claude's widget (round logo and voice buttons, pill-shaped bar), or the corner settings everywhere.
+- Buttons 1 to 4: Chats, Artifacts, Code, Camera, or New chat.
+- Round shapes like Claude's widget (round logo and camera buttons, pill-shaped bar), or the corner settings everywhere.
 - Widget corners and button corners, 0 to 40 dp and 0 to 32 dp.
-- Claude logo in its own color, or in your wallpaper colors. The logo is read from the Claude app on the phone (its launcher icon). If Claude is missing or its icon has no usable mark, the widget shows a spark drawn for this app.
+- Claude logo in its own color, or in your wallpaper colors. The logo is read from the Claude app on the phone (its launcher icon: the white mark takes the icon's background colour). If Claude is missing or its icon has no usable mark, the widget shows a spark drawn for this app.
 
 Settings apply to every Claude widget on the home screen.
 
 ## How buttons open Claude
 
-Claude documents only a few links, so each button tries a list of ways and uses the first one Android can resolve. The last resort is always opening Claude. The app's settings screen shows which way each button uses on your phone, with a Test button.
+Each button sends `ACTION_VIEW` with a link, restricted to the Claude package. If that fails, it opens Claude. The app's settings screen shows what each button does on your phone, with a Test button.
 
-| Button | First choice | Evidence | Fallback |
-| --- | --- | --- | --- |
-| New chat | Claude start mode `DEFAULT` | Used by third-party apps that launch Claude | `claude://claude.ai/new` |
-| Voice mode | Start mode `BELL_MODE`, entry source `APP_INTENT` | Used by third-party apps that launch Claude's voice mode | Open Claude |
-| Dictation | Start mode containing `DICTAT`, if Claude has one | Read from the installed Claude app | New chat |
-| Camera | Start mode containing `CAMERA` or `PHOTO`, if Claude has one | Read from the installed Claude app | System camera, then the photo is shared to Claude |
-| Chats | Start mode containing `CHAT_LIST`, `CHATS`, `RECENT` or `HISTORY`, if any | Read from the installed Claude app | `claude://claude.ai/recents` |
-| Code | `claude://code` | [Claude's mobile link docs](https://support.claude.com/en/articles/14898120-open-the-claude-mobile-app-with-a-link) | `https://claude.ai/code` |
-| Artifacts | Start mode containing `ARTIFACT`, if any | Read from the installed Claude app | `https://claude.ai/artifacts`, `claude://claude.ai/artifacts` |
-| Projects | Start mode containing `PROJECT`, if any | Read from the installed Claude app | `https://claude.ai/projects`, `claude://claude.ai/project` ([desktop link docs](https://support.claude.com/en/articles/14729294-open-claude-desktop-with-a-link): no project id opens the list) |
+| Button | Link |
+| --- | --- |
+| New chat | `https://claude.ai/new` (`claude://new` does not work: "new" becomes the host) |
+| Chats | `claude://chats` |
+| Artifacts | `claude://artifacts` |
+| Code | `claude://code` (`https://claude.ai/code` opens a new-session form instead of the list) |
+| Camera | No link: the system camera takes a photo, then it is shared to Claude |
 
-Start modes are sent as an explicit intent to Claude's `MainActivity` with the extra `com.anthropic.claude.intent.extra.START_CHAT_MODE` and the action `com.anthropic.claude.intent.action.START_CHAT` when the installed Claude defines it (version 0.1.0 sent `ACTION_MAIN`, and Claude ignored the mode).
+Checked on a phone against Claude 1.261211.19 (Android 17), from a stopped and from a running Claude. Claude's exported link handler accepts these links. Claude may open chats and artifacts links in the browser while chat is off or a voice call runs.
 
-"Read from the installed Claude app": the app reads Claude's APK file (Android lets any app read another app's APK) and lists the start-mode names Claude's own code knows, next to `BELL_MODE`. This runs once per Claude version and adapts when Claude changes. These internal modes are undocumented, so a Claude update can change them.
+Not offered, because Claude opens them only from inside the app:
+- Voice mode, dictation and Claude's own camera mode. Claude reads its start-mode extra only in an activity other apps cannot start; its public entry points ignore the mode.
+- The Projects list. Claude has links for one project (`/project/<id>`) but none for the list.
 
-Claude's recent chats list is not available: other apps cannot read Claude's data.
+Claude's recent chats list is not available either: other apps cannot read Claude's data.

@@ -30,18 +30,11 @@
             android:textColor="@color/preview_content"
             android:textSize="16sp" />
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginEnd="16dp"
-            android:src="@drawable/ic_camera"
-            android:tint="@color/preview_content"
-            android:importantForAccessibility="no" />
-        <ImageView
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:background="@drawable/preview_voice_bg"
+            android:background="@drawable/preview_accent_bg"
             android:padding="8dp"
-            android:src="@drawable/ic_voice"
+            android:src="@drawable/ic_camera"
             android:tint="@color/preview_background"
             android:importantForAccessibility="no" />
     </LinearLayout>
@@ -61,36 +54,14 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_mic"
+                android:src="@drawable/ic_chats"
                 android:tint="@color/preview_content"
                 android:importantForAccessibility="no" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="@string/action_dictation"
-                android:textColor="@color/preview_content"
-                android:textSize="12sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="3dp"
-            android:background="@drawable/preview_tile_bg"
-            android:gravity="center"
-            android:orientation="vertical">
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_code"
-                android:tint="@color/preview_content"
-                android:importantForAccessibility="no" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/action_code"
+                android:text="@string/action_chats"
                 android:textColor="@color/preview_content"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -127,14 +98,14 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_projects"
+                android:src="@drawable/ic_code"
                 android:tint="@color/preview_content"
                 android:importantForAccessibility="no" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="@string/action_projects"
+                android:text="@string/action_code"
                 android:textColor="@color/preview_content"
                 android:textSize="12sp" />
         </LinearLayout>

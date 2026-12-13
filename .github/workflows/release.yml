@@ -61,8 +61,6 @@ jobs:
             printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
             printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
           } > keystore.properties
-      - name: Build DEX test fixture
-        run: bash scripts/make-dex-fixture.sh
       - name: Test and build signed release APK
         run: ./gradlew testDebugUnitTest lintRelease assembleRelease --stacktrace
       - name: Verify APK signature

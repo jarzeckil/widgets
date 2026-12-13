@@ -2,6 +2,7 @@ package com.jarzeckil.widgets
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -52,11 +53,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jarzeckil.widgets.claude.ClaudeAction
-import com.jarzeckil.widgets.claude.ClaudeInfo
 import com.jarzeckil.widgets.claude.ClaudeLaunchActivity
 import com.jarzeckil.widgets.claude.ClaudeLaunchPlan
 import com.jarzeckil.widgets.claude.ClaudeLauncher
-import com.jarzeckil.widgets.claude.ClaudeProbe
 import com.jarzeckil.widgets.claude.ClaudeWidget
 import com.jarzeckil.widgets.claude.ClaudeWidgetSettings
 import com.jarzeckil.widgets.claude.ClaudeWidgetSettingsStore
@@ -239,38 +238,32 @@ private fun CornerSlider(label: String, value: Int, max: Int, onChange: (Int) ->
 
 @Composable
 private fun Diagnostics(context: Context) {
-    var info by remember { mutableStateOf<ClaudeInfo?>(ClaudeProbe.cached(context)) }
-    LaunchedEffect(Unit) { info = ClaudeProbe.get(context) }
+    val version = remember {
+        try {
+            context.packageManager.getPackageInfo(ClaudeLaunchPlan.PACKAGE, 0).versionName.orEmpty()
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+    }
     Text(stringResource(R.string.diagnostics_title), style = MaterialTheme.typography.titleMedium)
     SettingsCard {
-        val current = info
-        when {
-            current == null -> Text(stringResource(R.string.diagnostics_scanning))
-            !current.installed -> Text(stringResource(R.string.diagnostics_not_installed))
-            else -> {
-                Text(stringResource(R.string.diagnostics_claude_version, current.versionName.orEmpty()))
-                Text(
-                    stringResource(
-                        R.string.diagnostics_modes,
-                        current.modes.sorted().joinToString().ifEmpty { stringResource(R.string.diagnostics_none) },
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ClaudeAction.entries.forEach { action ->
-                    val target = ClaudeLauncher.choose(context, ClaudeLaunchPlan.plan(action, current.modes), current)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(action.labelRes), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                ClaudeLauncher.describe(target),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        TextButton(onClick = { context.startActivity(ClaudeLaunchActivity.intent(context, action)) }) {
-                            Text(stringResource(R.string.diagnostics_test))
-                        }
+        if (version == null) {
+            Text(stringResource(R.string.diagnostics_not_installed))
+        } else {
+            Text(stringResource(R.string.diagnostics_claude_version, version))
+            ClaudeAction.entries.forEach { action ->
+                val target = ClaudeLauncher.choose(context, ClaudeLaunchPlan.plan(action))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(action.labelRes), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            ClaudeLauncher.describe(target),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = { context.startActivity(ClaudeLaunchActivity.intent(context, action)) }) {
+                        Text(stringResource(R.string.diagnostics_test))
                     }
                 }
             }

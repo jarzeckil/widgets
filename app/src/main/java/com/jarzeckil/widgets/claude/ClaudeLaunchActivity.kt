@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
-import androidx.lifecycle.lifecycleScope
 import com.jarzeckil.widgets.R
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +18,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Invisible trampoline started by widget buttons. Deciding at tap time (instead of baking an
- * Intent into the widget) lets the launch plan follow Claude updates and fall back cleanly.
+ * Intent into the widget) lets it fall back cleanly and run the camera-then-share flow.
  */
 class ClaudeLaunchActivity : ComponentActivity() {
     private var photoUri: Uri? = null
@@ -48,17 +47,12 @@ class ClaudeLaunchActivity : ComponentActivity() {
             finish()
             return
         }
-        lifecycleScope.launch {
-            // Scans the Claude APK only on the first tap after Claude changed; cached afterwards.
-            val claudeChanged = ClaudeProbe.cached(this@ClaudeLaunchActivity) == null
-            val info = ClaudeProbe.get(this@ClaudeLaunchActivity)
-            if (claudeChanged) {
-                // Claude was updated: redraw widgets so they pick up its current logo.
-                val app = applicationContext
-                CoroutineScope(Dispatchers.Default).launch { ClaudeWidget.refresh(app) }
-            }
-            launch(ClaudeLaunchPlan.plan(action, info.modes), info)
+        if (!ClaudeLogo.isCurrent(this)) {
+            // Claude was installed or updated since the widgets were drawn: redraw them with its logo.
+            val app = applicationContext
+            CoroutineScope(Dispatchers.Default).launch { ClaudeWidget.refresh(app) }
         }
+        launch(ClaudeLaunchPlan.plan(action))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -66,14 +60,14 @@ class ClaudeLaunchActivity : ComponentActivity() {
         photoUri?.let { outState.putString(STATE_PHOTO, it.toString()) }
     }
 
-    private fun launch(plan: List<LaunchTarget>, info: ClaudeInfo) {
+    private fun launch(plan: List<LaunchTarget>) {
         for (target in plan) {
-            if (!ClaudeLauncher.canStart(this, target, info)) continue
+            if (!ClaudeLauncher.canStart(this, target)) continue
             if (target == LaunchTarget.CameraShare) {
                 startCamera()
                 return // finish() runs after the camera returns.
             }
-            val intent = ClaudeLauncher.intentFor(this, target, info) ?: continue
+            val intent = ClaudeLauncher.intentFor(this, target) ?: continue
             if (startSafely(intent)) break
         }
         finish()

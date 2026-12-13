@@ -53,8 +53,6 @@ class ClaudeWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = ClaudeWidgetSettingsStore(context)
         val initial = store.settings.first()
-        // Warm the launch-plan cache so the first tap does not wait for the APK scan.
-        ClaudeProbe.get(context)
         val logo = withContext(Dispatchers.IO) { ClaudeLogo.load(context) }
         provideContent {
             val settings by store.settings.collectAsState(initial)
@@ -85,7 +83,7 @@ private val GAP = ClaudeWidgetLayout.GAP_DP.dp
 private val ICON = 20.dp
 private val LABEL = 12.sp
 
-/** Colors close to Claude's widget (dark panel, lighter tiles, light voice button), from the wallpaper. */
+/** Colors close to Claude's widget (dark panel, lighter tiles, light camera button), from the wallpaper. */
 private object WidgetColors {
     val panel @Composable get() = GlanceTheme.colors.widgetBackground
     val tile @Composable get() = GlanceTheme.colors.surfaceVariant
@@ -139,7 +137,7 @@ private fun ClaudeWidgetContent(settings: ClaudeWidgetSettings) {
                         }
                     }
                     Spacer(GlanceModifier.width(GAP))
-                    Tile(ClaudeAction.VOICE, buttonCorner, showLabel = false, GlanceModifier.defaultWeight().fillMaxHeight())
+                    Tile(layout.top[1], buttonCorner, showLabel = false, GlanceModifier.defaultWeight().fillMaxHeight())
                 }
                 Spacer(GlanceModifier.height(GAP))
                 Row(GlanceModifier.fillMaxWidth().defaultWeight()) {
@@ -184,8 +182,8 @@ private fun openAction(context: Context, action: ClaudeAction) =
 @Composable
 private fun AskBar(settings: ClaudeWidgetSettings, corner: Dp, height: Dp) {
     val context = LocalContext.current
-    val voiceSize = height * 0.66f
-    val inset = (height - voiceSize) / 2
+    val buttonSize = height * 0.66f
+    val inset = (height - buttonSize) / 2
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
@@ -205,21 +203,16 @@ private fun AskBar(settings: ClaudeWidgetSettings, corner: Dp, height: Dp) {
             modifier = GlanceModifier.defaultWeight(),
         )
         Box(
-            modifier = GlanceModifier.size(voiceSize).cornerRadius(voiceSize / 2).clickable(openAction(context, ClaudeAction.CAMERA)),
-            contentAlignment = Alignment.Center,
-        ) { ActionIcon(ClaudeAction.CAMERA, ICON) }
-        Spacer(GlanceModifier.width(6.dp))
-        Box(
             modifier = GlanceModifier
-                .size(voiceSize)
-                .cornerRadius(if (settings.roundShapes) voiceSize / 2 else minOf(corner, voiceSize / 2))
+                .size(buttonSize)
+                .cornerRadius(if (settings.roundShapes) buttonSize / 2 else minOf(corner, buttonSize / 2))
                 .background(WidgetColors.accent)
-                .clickable(openAction(context, ClaudeAction.VOICE)),
+                .clickable(openAction(context, ClaudeAction.CAMERA)),
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                provider = ImageProvider(ClaudeAction.VOICE.iconRes),
-                contentDescription = context.getString(ClaudeAction.VOICE.labelRes),
+                provider = ImageProvider(ClaudeAction.CAMERA.iconRes),
+                contentDescription = context.getString(ClaudeAction.CAMERA.labelRes),
                 modifier = GlanceModifier.size(ICON),
                 colorFilter = ColorFilter.tint(WidgetColors.onAccent),
             )

@@ -6,17 +6,17 @@ package com.jarzeckil.widgets.claude
  */
 sealed interface ClaudeWidgetLayout {
     /**
-     * One row: logo, voice, camera, then the configured buttons, as many as the width holds.
+     * One row: logo, camera, then the configured buttons, as many as the width holds.
      * [heightDp] is the drawn height, capped like Claude's own strip and centered in a taller cell.
      */
     data class Strip(val actions: List<ClaudeAction>, val heightDp: Float, val paddingDp: Float) : ClaudeWidgetLayout {
         val sideDp: Float get() = (heightDp - 2 * paddingDp).coerceAtLeast(1f)
     }
 
-    /** 2x2 grid: logo and voice on top, the first two configured buttons below. */
+    /** 2x2 grid: logo and camera on top, the first two other configured buttons below. */
     data class Grid(val top: List<ClaudeAction>, val bottom: List<ClaudeAction>) : ClaudeWidgetLayout
 
-    /** "Ask Claude" bar with camera and voice, then a row of the four configured buttons. */
+    /** "Ask Claude" bar with a camera button, then a row of the configured buttons not already on the bar. */
     data class Panel(val buttons: List<ClaudeAction>) : ClaudeWidgetLayout
 
     companion object {
@@ -52,7 +52,7 @@ sealed interface ClaudeWidgetLayout {
 
         fun forSize(widthDp: Float, heightDp: Float, buttons: List<ClaudeAction>): ClaudeWidgetLayout = when {
             heightDp < STRIP_MAX_HEIGHT_DP -> {
-                val all = (listOf(ClaudeAction.NEW_CHAT, ClaudeAction.VOICE, ClaudeAction.CAMERA) + buttons).distinct()
+                val all = (listOf(ClaudeAction.NEW_CHAT, ClaudeAction.CAMERA) + buttons).distinct()
                 val height = minOf(heightDp, STRIP_MAX_DRAWN_HEIGHT_DP)
                 val padding = stripPaddingDp(height)
                 val side = (height - 2 * padding).coerceAtLeast(1f)
@@ -60,11 +60,12 @@ sealed interface ClaudeWidgetLayout {
                 val tiles = (room / (side * STRIP_TILE_MIN_ASPECT + GAP_DP)).toInt().coerceAtLeast(0)
                 Strip(all.take(1 + tiles), height, padding)
             }
-            widthDp < PANEL_MIN_WIDTH_DP -> Grid(
-                top = listOf(ClaudeAction.NEW_CHAT, ClaudeAction.VOICE),
-                bottom = buttons.take(2),
-            )
-            else -> Panel(buttons)
+            widthDp < PANEL_MIN_WIDTH_DP -> {
+                val top = listOf(ClaudeAction.NEW_CHAT, ClaudeAction.CAMERA)
+                Grid(top = top, bottom = buttons.filterNot { it in top }.distinct().take(2))
+            }
+            // The bar already opens a new chat and the camera; the row holds the other buttons.
+            else -> Panel(buttons.filterNot { it == ClaudeAction.NEW_CHAT || it == ClaudeAction.CAMERA }.distinct())
         }
     }
 }

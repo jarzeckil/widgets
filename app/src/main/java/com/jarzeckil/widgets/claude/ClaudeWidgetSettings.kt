@@ -22,12 +22,12 @@ data class ClaudeWidgetSettings(
     val brandLogo: Boolean = true,
     /**
      * Round shapes like Claude's own widget: circular logo button, pill-shaped "Ask Claude" bar
-     * and one-row strip, round voice button. Off: they use the corner radii above.
+     * and one-row strip, round camera button. Off: they use the corner radii above.
      */
     val roundShapes: Boolean = true,
 ) {
     companion object {
-        val DEFAULT_BUTTONS = listOf(ClaudeAction.DICTATION, ClaudeAction.CODE, ClaudeAction.ARTIFACTS, ClaudeAction.PROJECTS)
+        val DEFAULT_BUTTONS = listOf(ClaudeAction.CHATS, ClaudeAction.ARTIFACTS, ClaudeAction.CODE, ClaudeAction.CAMERA)
         const val MAX_WIDGET_CORNER_DP = 40
         const val MAX_BUTTON_CORNER_DP = 32
     }

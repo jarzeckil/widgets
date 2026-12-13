@@ -46,6 +46,12 @@ object ClaudeLogo {
         return bitmap
     }
 
+    /** Whether the logo cached for the installed Claude exists (or Claude is missing, so nothing to draw). */
+    fun isCurrent(context: Context): Boolean {
+        val stamp = stamp(context) ?: return true
+        return File(File(context.filesDir, "claude_logo"), "$stamp-v$FORMAT.png").isFile
+    }
+
     private fun stamp(context: Context): String? = try {
         val info = context.packageManager.getPackageInfo(ClaudeLaunchPlan.PACKAGE, 0)
         "${info.longVersionCode}-${info.lastUpdateTime}"

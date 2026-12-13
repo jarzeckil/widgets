@@ -33,17 +33,8 @@ jobs:
           packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-      - name: Build DEX test fixture
-        run: bash scripts/make-dex-fixture.sh
       - name: Run tests, lint and builds
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease --stacktrace
-      - name: Scan own APK with the DEX scanner
-        shell: bash
-        run: |
-          SELF_APK="$PWD/app/build/outputs/apk/debug/app-debug.apk" ./gradlew testDebugUnitTest --tests '*SelfApkScanTest' --rerun --stacktrace
-          # The test skips itself without SELF_APK; make sure it really ran.
-          result=app/build/test-results/testDebugUnitTest/TEST-com.jarzeckil.widgets.dex.SelfApkScanTest.xml
-          grep -q 'skipped="0"' "$result" && grep -q 'failures="0"' "$result"
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
