@@ -23,7 +23,10 @@ class ClaudeWidgetLayoutTest {
         // strip shows logo + 4 buttons there; deriving button size from cell height gave only 4.
         val layout = ClaudeWidgetLayout.forSize(379f, 96f, buttons) as ClaudeWidgetLayout.Strip
         assertEquals(5, layout.actions.size)
-        assertEquals(84f, layout.heightDp, 0.01f)
+        assertEquals(83.5f, layout.heightDp, 0.01f)
+        // Original: padding 30 px and logo 158 px at 2.625 px/dp.
+        assertEquals(11.4f, layout.paddingDp, 0.2f)
+        assertEquals(60.2f, layout.sideDp, 0.5f)
     }
 
     @Test

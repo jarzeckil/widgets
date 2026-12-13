@@ -31,14 +31,15 @@ sealed interface ClaudeWidgetLayout {
         const val GAP_DP = 8f
         const val TOP_ROW_MAX_DP = 58f
         const val TOP_ROW_SHARE = 0.4f
-        const val STRIP_PADDING_SHARE = 0.14f
+        const val STRIP_PADDING_SHARE = 0.137f
 
         /**
-         * Claude's strip stays about 84 dp tall however tall the cell is (measured on a phone
-         * screenshot: 220 px of 1080 px wide screen, next to a 252 px tall cell of ours).
-         * Capping the height keeps the buttons the original size, so the width decides the count.
+         * Claude's strip stays 83.5 dp tall however tall the cell is. Measured on a phone
+         * screenshot at 2.625 px/dp: pill 219 px tall, logo 158 px, padding 30 px, gaps 21 px.
+         * The whole pill (background included) is capped and centred in the cell, so the width
+         * decides the button count.
          */
-        const val STRIP_MAX_DRAWN_HEIGHT_DP = 84f
+        const val STRIP_MAX_DRAWN_HEIGHT_DP = 83.5f
 
         /** A button is at least as wide as it is tall; extra width is shared out evenly. */
         const val STRIP_TILE_MIN_ASPECT = 1.0f

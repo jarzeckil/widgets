@@ -16,8 +16,8 @@ data class ClaudeWidgetSettings(
     val buttons: List<ClaudeAction> = DEFAULT_BUTTONS,
     /** Corner radius of the widget background, in dp. */
     val widgetCornerDp: Int = 28,
-    /** Corner radius of each button, in dp. */
-    val buttonCornerDp: Int = 16,
+    /** Corner radius of each button, in dp. 15 matches Claude's widget (about 39 px at 2.625 px/dp). */
+    val buttonCornerDp: Int = 15,
     /** Show the Claude logo in its own color instead of the wallpaper-based accent. */
     val brandLogo: Boolean = true,
     /**
