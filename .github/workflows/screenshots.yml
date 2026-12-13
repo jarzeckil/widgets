@@ -1,0 +1,53 @@
+name: Widget screenshots
+
+# Renders the widget on an emulator (dark and light) and publishes the PNGs on the
+# "screenshots" pre-release, to review the design without a phone.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/src/main/**', 'app/src/androidTest/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build APKs
+        run: ./gradlew assembleDebug assembleDebugAndroidTest --stacktrace
+      - name: Enable KVM
+        run: sudo chmod a+rw /dev/kvm
+      - name: Render widget on Android 15
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          script: bash scripts/widget-screenshots.sh
+      - name: Publish screenshots
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: screenshots
+          name: Widget screenshots (latest main)
+          prerelease: true
+          body: "Widget rendered on an Android 15 emulator from ${{ github.sha }}."
+          files: screenshots/*.png
+          fail_on_unmatched_files: true
