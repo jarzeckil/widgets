@@ -26,8 +26,8 @@ sealed interface ClaudeWidgetLayout {
         const val GAP_DP = 8f
         const val TOP_ROW_MAX_DP = 58f
         const val TOP_ROW_SHARE = 0.4f
-        const val STRIP_PADDING_SHARE = 0.14f
-        const val STRIP_TILE_ASPECT = 1.1f
+        const val STRIP_PADDING_SHARE = 0.15f
+        const val STRIP_TILE_ASPECT = 1.05f
 
         /** Padding of the one-row strip, which scales with its height like the original. */
         fun stripPaddingDp(heightDp: Float): Float = (heightDp * STRIP_PADDING_SHARE).coerceIn(8f, 14f)
