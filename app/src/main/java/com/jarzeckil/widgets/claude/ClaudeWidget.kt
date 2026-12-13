@@ -77,7 +77,7 @@ class ClaudeWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ClaudeWidget()
 }
 
-/** Claude's logo read from the installed Claude app, or `null` to show the neutral new-chat icon. */
+/** Claude's logo read from the installed Claude app, or `null` to show our own spark. */
 private val LocalLogo = staticCompositionLocalOf<Bitmap?> { null }
 
 private val PADDING = ClaudeWidgetLayout.PADDING_DP.dp
@@ -256,15 +256,11 @@ private fun Tile(action: ClaudeAction, corner: Dp, showLabel: Boolean, modifier:
 
 @Composable
 private fun Logo(settings: ClaudeWidgetSettings, size: Dp) {
+    // Logo from the installed Claude app; our own spark when Claude is missing or unreadable.
     val logo = LocalLogo.current
-    val description = LocalContext.current.getString(R.string.action_new_chat)
-    if (logo == null) {
-        ActionIcon(ClaudeAction.NEW_CHAT, ICON)
-        return
-    }
     Image(
-        provider = ImageProvider(logo),
-        contentDescription = description,
+        provider = if (logo != null) ImageProvider(logo) else ImageProvider(R.drawable.ic_claude_spark),
+        contentDescription = LocalContext.current.getString(R.string.action_new_chat),
         modifier = GlanceModifier.size(size),
         colorFilter = if (settings.brandLogo) null else ColorFilter.tint(GlanceTheme.colors.primary),
     )
